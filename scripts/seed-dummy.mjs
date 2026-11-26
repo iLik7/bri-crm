@@ -74,8 +74,10 @@ const { data: departures, error: de } = await sb.from("departures").insert(depRo
 if (de) throw de;
 
 // ---------- Jamaah ----------
-const first = ["Ahmad", "Muhammad", "Siti", "Nur", "Abdul", "Dewi", "Rina", "Hasan", "Fatimah", "Agus", "Sri", "Budi", "Lilis", "Hj. Aminah", "H. Slamet", "Yusuf", "Khoirul", "Ummi", "Rizky", "Anisa"];
-const last = ["Hidayat", "Rahmawati", "Santoso", "Wahyuni", "Fauzi", "Lestari", "Prasetyo", "Maulana", "Kurniawan", "Susanti", "Hakim", "Syahputra", "Zubaidah", "Arifin", "Nurhayati"];
+const firstM = ["Ahmad", "Muhammad", "Abdul", "Hasan", "Agus", "Budi", "H. Slamet", "Yusuf", "Khoirul", "Rizky"];
+const firstF = ["Siti", "Dewi", "Rina", "Fatimah", "Sri", "Lilis", "Hj. Aminah", "Ummi", "Anisa", "Nur"];
+const lastM = ["Hidayat", "Santoso", "Fauzi", "Prasetyo", "Maulana", "Kurniawan", "Hakim", "Syahputra", "Arifin"];
+const lastF = ["Rahmawati", "Wahyuni", "Lestari", "Susanti", "Zubaidah", "Nurhayati", "Hidayah", "Maharani"];
 const cities = ["Surabaya", "Sidoarjo", "Gresik", "Mojokerto", "Lamongan", "Pasuruan", "Malang", "Bangkalan", "Jombang", "Tuban"];
 const sources = ["whatsapp", "whatsapp", "instagram", "tiktok", "website", "pameran", "referensi", "walk_in"];
 const stagePlan = ["lead","lead","lead","lead","lead","dikasih_paket","dikasih_paket","dikasih_paket","dikasih_paket","follow_up","follow_up","follow_up","follow_up","dp","dp","dp","cicilan","cicilan","cicilan","pelunasan","pelunasan","pelunasan","dokumen_lengkap","dokumen_lengkap","dokumen_lengkap","berangkat","berangkat","alumni","alumni","alumni"];
@@ -101,7 +103,7 @@ const contacts = stagePlan.map((stage) => {
   }
   const year = 1955 + Math.floor(rnd() * 45);
   return {
-    full_name: `${pick(first)} ${pick(last)}`,
+    full_name: female ? `${pick(firstF)} ${pick(lastF)}` : `${pick(firstM)} ${pick(lastM)}`,
     phone,
     city: pick(cities),
     gender: female ? "P" : "L",
@@ -165,7 +167,26 @@ for (const c of inserted) {
   for (let i = 0; i < n; i++) notes.push({ contact_id: c.id, body: pick(noteSamples), author_id: pick(staff) });
 }
 
-for (const [table, rows] of [["documents", docs], ["payments", pays], ["jamaah_identity", idents], ["contact_notes", notes]]) {
+// Tugas contoh + variasi "sudah berapa lama di tahap ini"
+const taskSamples = {
+  lead: "Kirim brosur & daftar harga",
+  dikasih_paket: "Tanya kabar, sudah diskusi dengan keluarga?",
+  follow_up: "Ajak datang ke kantor / ikut manasik",
+  dp: "Tagih cicilan pertama",
+  cicilan: "Ingatkan pelunasan H-45",
+  pelunasan: "Minta foto paspor & KTP",
+};
+const tasks = [];
+for (const c of inserted) {
+  const daysAgo = Math.floor(rnd() * 14);
+  await sb.from("contacts").update({ stage_changed_at: new Date(Date.now() - daysAgo * 86400000).toISOString() }).eq("id", c.id);
+  if (taskSamples[c.stage] && rnd() < 0.6) {
+    tasks.push({ contact_id: c.id, title: taskSamples[c.stage], due_date: addDays(Math.floor(rnd() * 7) - 3), assigned_to: pick(staff), created_by: adminId });
+  }
+}
+tasks.push({ contact_id: null, title: "Siapkan materi pameran umroh di mall", due_date: addDays(2), assigned_to: adminId, created_by: adminId });
+
+for (const [table, rows] of [["documents", docs], ["payments", pays], ["jamaah_identity", idents], ["contact_notes", notes], ["tasks", tasks]]) {
   const { error } = await sb.from(table).insert(rows);
   if (error) throw new Error(`${table}: ${error.message}`);
 }

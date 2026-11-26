@@ -1,12 +1,15 @@
 "use client";
 
+import ActionForm, { useResetKey } from "@/components/action-form";
+
 import { useActionState, useState, useTransition } from "react";
 import { addMember, updateMember, resetPassword } from "./actions";
 
 export function AddMemberForm() {
   const [state, action, pending] = useActionState(addMember, undefined);
+  const resetKey = useResetKey(state);
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-2" autoComplete="off" key={state?.ok ? Date.now() : "f"}>
+    <ActionForm action={action} className="grid gap-3 sm:grid-cols-2" autoComplete="off" key={resetKey}>
       <div>
         <label className="label">Nama</label>
         <input name="full_name" className="input" required />
@@ -31,7 +34,7 @@ export function AddMemberForm() {
         {state?.error && <span className="text-sm text-rose-700">{state.error}</span>}
         {state?.ok && <span className="text-sm text-emerald-700">{state.ok}</span>}
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -45,6 +48,7 @@ export function MemberRow({
   const [pending, start] = useTransition();
   const [showReset, setShowReset] = useState(false);
   const [state, action] = useActionState(resetPassword.bind(null, m.id), undefined);
+  const resetKey = useResetKey(state);
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -74,12 +78,12 @@ export function MemberRow({
       </div>
       {!m.active && <p className="mt-1 text-xs text-rose-700">Nonaktif, tidak bisa login.</p>}
       {showReset && (
-        <form action={action} className="mt-2 flex flex-wrap items-center gap-2">
+        <ActionForm action={action} className="mt-2 flex flex-wrap items-center gap-2" key={resetKey}>
           <input name="password" type="text" minLength={10} className="input w-auto" placeholder="Sandi baru (min. 10)" />
           <button className="btn-primary">Simpan</button>
           {state?.error && <span className="text-sm text-rose-700">{state.error}</span>}
           {state?.ok && <span className="text-sm text-emerald-700">{state.ok}</span>}
-        </form>
+        </ActionForm>
       )}
     </li>
   );

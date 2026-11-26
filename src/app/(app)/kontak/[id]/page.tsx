@@ -7,6 +7,8 @@ import ContactForm from "@/components/contact-form";
 import { Initials, StageBadge } from "@/components/ui";
 import { SOURCES, PAYMENT_TYPES, displayPhone, rupiah, tanggal, waktu } from "@/lib/labels";
 import { updateContact } from "../actions";
+import { AddTaskForm, TaskList } from "@/components/tasks";
+import { TASK_SELECT, toTaskItems } from "@/lib/tasks";
 import { StagePicker, DocChecklist, NoteForm, PaymentForm, IdentityPanel, DeleteButton } from "./parts";
 
 function Section({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
@@ -34,7 +36,7 @@ export default async function ProfilJamaah({
   const me = await getProfile();
   const supabase = await createClient();
 
-  const [{ data: c }, { data: docs }, { data: payments }, { data: notes }] = await Promise.all([
+  const [{ data: c }, { data: docs }, { data: payments }, { data: notes }, { data: tasks }, opts] = await Promise.all([
     supabase
       .from("contacts")
       .select("*, packages(name, price, hotel_makkah, hotel_madinah, airline, duration_days), departures(name, departure_date, return_date), assignee:profiles!contacts_assigned_to_fkey(full_name)")
@@ -47,6 +49,8 @@ export default async function ProfilJamaah({
       .select("id, body, created_at, author:profiles!contact_notes_author_id_fkey(full_name)")
       .eq("contact_id", id)
       .order("created_at", { ascending: false }),
+    supabase.from("tasks").select(TASK_SELECT).eq("contact_id", id).order("done").order("due_date", { nullsFirst: false }).limit(50),
+    getFormOptions(),
   ]);
   if (!c) notFound();
 
@@ -58,7 +62,6 @@ export default async function ProfilJamaah({
   const price = pkg?.price ?? 0;
   const pct = price ? Math.min(100, Math.round((paid / price) * 100)) : 0;
   const editing = ubah === "1";
-  const opts = editing ? await getFormOptions() : null;
   const daysToGo = dep ? Math.ceil((new Date(dep.departure_date).getTime() - Date.now()) / 86400000) : null;
   const passportWarn =
     c.passport_expiry && dep
@@ -100,7 +103,7 @@ export default async function ProfilJamaah({
         </div>
       </div>
 
-      {editing && opts && (
+      {editing && (
         <div className="card mb-6 p-5">
           <h2 className="mb-4 text-lg font-bold">Ubah data kontak</h2>
           <ContactForm action={updateContact.bind(null, id)} values={c} {...opts} />
@@ -121,7 +124,7 @@ export default async function ProfilJamaah({
                 <div className="rounded-lg bg-cream p-3">
                   {dep ? (
                     <>
-                      <p className="text-sm font-bold">{dep.name}</p>
+                      <Link href={`/keberangkatan/${c.departure_id}`} className="text-sm font-bold hover:underline">{dep.name}</Link>
                       <p className="text-sm text-navy/60">{tanggal(dep.departure_date)} s/d {tanggal(dep.return_date)}</p>
                       {daysToGo !== null && daysToGo >= 0 && (
                         <p className="mt-2 text-2xl font-bold">H-{daysToGo}</p>
@@ -135,6 +138,13 @@ export default async function ProfilJamaah({
             ) : (
               <p className="text-sm text-navy/60">Belum memilih paket. Klik &quot;Ubah data&quot; untuk memilih.</p>
             )}
+          </Section>
+
+          <Section title="Tugas & pengingat">
+            <AddTaskForm contactId={id} staff={opts.staff} meId={me.id} />
+            <div className="mt-3">
+              <TaskList tasks={toTaskItems(tasks)} empty="Belum ada tugas untuk jamaah ini." />
+            </div>
           </Section>
 
           <Section title="Pembayaran" right={<PaymentForm id={id} />}>

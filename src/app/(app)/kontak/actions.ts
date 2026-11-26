@@ -90,12 +90,16 @@ export async function updateContact(id: string, _prev: FormState, f: FormData): 
   return { ok: "Data tersimpan." };
 }
 
-export async function setStage(id: string, stage: string) {
+export async function setStage(id: string, stage: string): Promise<{ error?: string }> {
   await getProfile();
-  if (!STAGES.some((s) => s.key === stage)) return;
+  if (!STAGES.some((s) => s.key === stage)) return { error: "Tahap tidak valid" };
   const supabase = await createClient();
-  await supabase.from("contacts").update({ stage }).eq("id", id);
+  const { error } = await supabase.from("contacts").update({ stage }).eq("id", id);
+  if (error) return { error: error.message };
   revalidatePath(`/kontak/${id}`);
+  revalidatePath("/pipeline");
+  revalidatePath("/");
+  return {};
 }
 
 export async function setDocStatus(contactId: string, docType: string, status: string) {

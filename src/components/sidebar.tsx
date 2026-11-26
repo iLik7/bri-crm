@@ -11,8 +11,10 @@ const ITEMS: Item[] = [
   { href: "/", label: "Beranda", icon: "M3 12l9-9 9 9M5 10v10h14V10" },
   { href: "/kontak", label: "Kontak & Jamaah", icon: "M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 014-4h3a4 4 0 014 4v2zM12 7a4 4 0 11-8 0 4 4 0 018 0zm8 1a3 3 0 11-6 0 3 3 0 016 0z" },
   { href: "#", label: "Inbox WhatsApp", icon: "M8 10h8M8 14h5M21 12a9 9 0 01-13.5 7.8L3 21l1.2-4.5A9 9 0 1121 12z", soon: true },
-  { href: "#", label: "Pipeline", icon: "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z", soon: true },
-  { href: "#", label: "Keberangkatan", icon: "M2 16l20-6-20-6 4 6-4 6zm4-6h8", soon: true },
+  { href: "/pipeline", label: "Pipeline", icon: "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z" },
+  { href: "/tugas", label: "Tugas", icon: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9" },
+  { href: "/keberangkatan", label: "Keberangkatan", icon: "M2 16l20-6-20-6 4 6-4 6zm4-6h8" },
+  { href: "/paket", label: "Paket", icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
   { href: "/tim", label: "Tim", icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4", adminOnly: true },
 ];
 
@@ -61,7 +63,7 @@ export default function Sidebar({ name, role }: { name: string; role: "admin" | 
   return (
     <>
       {/* HP: bar atas */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-navy/10 bg-white px-4 py-2 lg:hidden">
+      <header className="sticky top-0 z-30 print:hidden flex items-center justify-between border-b border-navy/10 bg-white px-4 py-2 lg:hidden">
         <Image src="/logo.png" alt="Barokah Ridho Ilahi" width={110} height={42} priority />
         <button onClick={() => setOpen(true)} className="btn-ghost px-3" aria-label="Buka menu">
           <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -78,7 +80,7 @@ export default function Sidebar({ name, role }: { name: string; role: "admin" | 
         </div>
       )}
       {/* Desktop */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-navy lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-navy lg:flex print:hidden">
         {brand}
         {nav}
         {footer}

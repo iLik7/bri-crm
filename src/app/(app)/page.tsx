@@ -3,12 +3,15 @@ import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { STAGES, tanggal } from "@/lib/labels";
 import { PageHeader, StageBadge, Initials } from "@/components/ui";
+import { TaskList } from "@/components/tasks";
+import { TASK_SELECT, toTaskItems } from "@/lib/tasks";
 
 export default async function Beranda() {
   const profile = await getProfile();
   const supabase = await createClient();
 
-  const [{ data: contacts }, { data: seats }, { data: recent }] = await Promise.all([
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const [{ data: contacts }, { data: seats }, { data: recent }, { data: myTasks }] = await Promise.all([
     supabase.from("contacts").select("stage"),
     supabase
       .from("departure_seats")
@@ -17,6 +20,14 @@ export default async function Beranda() {
       .order("departure_date")
       .limit(4),
     supabase.from("contacts").select("id, full_name, city, stage, created_at").order("created_at", { ascending: false }).limit(6),
+    supabase
+      .from("tasks")
+      .select(TASK_SELECT)
+      .eq("done", false)
+      .eq("assigned_to", profile.id)
+      .lte("due_date", today)
+      .order("due_date")
+      .limit(10),
   ]);
 
   const counts = Object.fromEntries(STAGES.map((s) => [s.key, 0])) as Record<string, number>;
@@ -42,6 +53,14 @@ export default async function Beranda() {
             <p className="mt-1 text-2xl font-bold">{counts[s.key]}</p>
           </Link>
         ))}
+      </section>
+
+      <section className="card mb-6 p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-bold">Tugas saya hari ini</h2>
+          <Link href="/tugas" className="text-sm text-navy/60 hover:underline">Lihat semua</Link>
+        </div>
+        <TaskList tasks={toTaskItems(myTasks)} showContact empty="Tidak ada tugas jatuh tempo hari ini. Mantap!" />
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">

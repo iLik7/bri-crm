@@ -1,5 +1,7 @@
 "use client";
 
+import ActionForm from "@/components/action-form";
+
 import { useActionState, useState } from "react";
 import { STAGES, SOURCES, displayPhone } from "@/lib/labels";
 import type { FormState } from "@/app/(app)/kontak/actions";
@@ -44,7 +46,7 @@ export default function ContactForm({
   const deps = departures.filter((d) => !pkg || d.package_id === pkg);
 
   return (
-    <form action={formAction} className="grid gap-4 sm:grid-cols-2">
+    <ActionForm action={formAction} className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
         <label className="label">Nama lengkap *</label>
         <input name="full_name" required defaultValue={values.full_name} className="input" placeholder="Sesuai KTP / paspor" />
@@ -136,6 +138,6 @@ export default function ContactForm({
         {state?.error && <span className="text-sm text-rose-700">{state.error}</span>}
         {state?.ok && <span className="text-sm text-emerald-700">{state.ok}</span>}
       </div>
-    </form>
+    </ActionForm>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import ActionForm, { useResetKey } from "@/components/action-form";
+
 import { useActionState, useState, useTransition } from "react";
 import { STAGES, DOC_TYPES, DOC_STATUS, PAYMENT_TYPES } from "@/lib/labels";
 import {
@@ -26,7 +28,7 @@ export function StagePicker({ id, stage }: { id: string; stage: string }) {
             <li key={s.key}>
               <button
                 disabled={pending || current}
-                onClick={() => start(() => setStage(id, s.key))}
+                onClick={() => start(async () => void (await setStage(id, s.key)))}
                 className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                   current
                     ? "bg-navy text-white"
@@ -79,26 +81,28 @@ export function DocChecklist({ id, docs }: { id: string; docs: Record<string, st
 
 export function NoteForm({ id }: { id: string }) {
   const [state, action, pending] = useActionState(addNote.bind(null, id), undefined);
+  const resetKey = useResetKey(state);
   return (
-    <form action={action} className="space-y-2" key={state?.ok ? Date.now() : "n"}>
+    <ActionForm action={action} className="space-y-2" key={resetKey}>
       <textarea name="body" rows={2} className="input" placeholder="Tulis catatan internal (tidak terlihat jamaah)..." />
       <div className="flex items-center gap-3">
         <button className="btn-primary" disabled={pending}>Tambah catatan</button>
         {state?.error && <span className="text-sm text-rose-700">{state.error}</span>}
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function PaymentForm({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(addPayment.bind(null, id), undefined);
+  const resetKey = useResetKey(state);
   if (!open)
     return (
       <button onClick={() => setOpen(true)} className="btn-ghost">+ Catat pembayaran</button>
     );
   return (
-    <form action={action} className="grid gap-3 rounded-lg bg-cream p-3 sm:grid-cols-2" key={state?.ok ? Date.now() : "p"}>
+    <ActionForm action={action} className="grid gap-3 rounded-lg bg-cream p-3 sm:grid-cols-2" key={resetKey}>
       <div>
         <label className="label">Jenis</label>
         <select name="kind" className="input">
@@ -125,7 +129,7 @@ export function PaymentForm({ id }: { id: string }) {
         {state?.error && <span className="text-sm text-rose-700">{state.error}</span>}
         {state?.ok && <span className="text-sm text-emerald-700">{state.ok}</span>}
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -196,7 +200,7 @@ export function IdentityPanel({
         <button className="btn-ghost" onClick={() => setEditing((v) => !v)}>{editing ? "Batal" : "Isi / ubah data"}</button>
       </div>
       {editing && (
-        <form action={action} className="mt-3 grid gap-3 rounded-lg bg-cream p-3" autoComplete="off">
+        <ActionForm action={action} className="mt-3 grid gap-3 rounded-lg bg-cream p-3" autoComplete="off">
           <p className="text-xs text-navy/60">Kosongkan kolom yang tidak ingin diubah.</p>
           <input name="nik" className="input" placeholder="NIK (16 digit)" inputMode="numeric" />
           <input name="passport_number" className="input" placeholder="No. paspor" />
@@ -208,7 +212,7 @@ export function IdentityPanel({
             {state?.error && <span className="text-sm text-rose-700">{state.error}</span>}
             {state?.ok && <span className="text-sm text-emerald-700">{state.ok}</span>}
           </div>
-        </form>
+        </ActionForm>
       )}
     </div>
   );

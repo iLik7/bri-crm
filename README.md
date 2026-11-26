@@ -9,7 +9,7 @@ Stack: Next.js 15 (App Router) + Tailwind CSS 4, Supabase (Postgres, Auth, RLS),
 | Fase | Isi | Status |
 | --- | --- | --- |
 | 1. Fondasi | Skema database, login admin/CS, daftar kontak, profil jamaah, data contoh | ✅ |
-| 2. Pipeline | Kanban drag & drop, tugas, modul keberangkatan & kuota seat | ⏳ |
+| 2. Pipeline | Kanban drag & drop, tugas, modul keberangkatan, kuota seat & manifest, kelola paket | ✅ |
 | 3. WhatsApp | Meta Cloud API langsung: webhook, inbox realtime, template | ⏳ |
 | 4. AI | Knowledge base paket, draft balasan, ringkasan & deteksi niat | ⏳ |
 | 5. Otomasi | Follow-up terjadwal, broadcast, dashboard metrik | ⏳ |
