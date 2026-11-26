@@ -17,7 +17,7 @@ export function waConfigured() {
 }
 
 const graphUrl = (path: string) =>
-  `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION ?? "v21.0"}/${path}`;
+  `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || "v21.0"}/${path}`;
 
 /** Jendela 24 jam: pesan bebas hanya boleh dikirim max 24 jam setelah pesan terakhir dari jamaah. */
 export function windowOpen(lastInboundAt: string | null | undefined): boolean {

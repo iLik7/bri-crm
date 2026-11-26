@@ -8,7 +8,7 @@ import { STAGES, rupiah, tanggal } from "@/lib/labels";
  * Env: ANTHROPIC_API_KEY (wajib), ANTHROPIC_MODEL (opsional, default claude-opus-5-5).
  * AI hanya membuat DRAF. Yang mengirim tetap manusia.
  */
-export const AI_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5";
+export const AI_MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
 // Jawaban AI palsu untuk tes lokal. Tidak pernah aktif di Vercel.
 const aiMock = () => process.env.AI_MOCK === "1" && !process.env.VERCEL;
 export const aiConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY) || aiMock();
