@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function updateSession(request: NextRequest) {
+  // Webhook Meta tidak pakai login; keamanannya lewat tanda tangan X-Hub-Signature-256
+  if (request.nextUrl.pathname.startsWith("/api/whatsapp/webhook")) return NextResponse.next();
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

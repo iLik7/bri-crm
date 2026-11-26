@@ -191,5 +191,42 @@ for (const [table, rows] of [["documents", docs], ["payments", pays], ["jamaah_i
   if (error) throw new Error(`${table}: ${error.message}`);
 }
 
+// ---------- Knowledge base AI (CONTOH, wajib dicek admin) ----------
+await sb.from("ai_knowledge").insert([
+  { category: "info", title: "Alamat & jam kantor", content: "Kantor PT. Barokah Ridho Ilahi: Jl. Pakis Tirtosari 9, Surabaya. Buka Senin-Sabtu 08.00-16.00 WIB. [CONTOH: mohon dicek jam bukanya]" },
+  { category: "info", title: "Kontak resmi", content: "WhatsApp CS: 0851-7974-0235. Umroh Consultant: 0812-3111-5247. Instagram & TikTok: @barokahridhoilahi. Website: barokahridhoilahi.com" },
+  { category: "info", title: "Legalitas", content: "PT. Barokah Ridho Ilahi adalah PPIU resmi Kementerian Agama dengan izin nomor 16082300668340001 tahun 2024." },
+  { category: "faq", title: "Syarat dokumen umroh", content: "Paspor (masa berlaku minimal 6 bulan dari tanggal berangkat, nama minimal 2 kata), KTP, Kartu Keluarga, pas foto 4x6 latar putih (wajah 80%), buku nikah untuk pasutri, akta lahir untuk anak, dan kartu vaksin meningitis. [CONTOH: mohon dicek]" },
+  { category: "faq", title: "Cara pembayaran & DP", content: "Pendaftaran dengan DP mulai Rp 5.000.000 per jamaah untuk mengamankan seat. Sisa bisa dicicil dan wajib lunas paling lambat 30 hari sebelum berangkat. Nomor rekening hanya diberikan oleh CS/admin secara langsung. [CONTOH: mohon disesuaikan]" },
+  { category: "faq", title: "Manasik", content: "Manasik umroh diadakan 2 kali sebelum keberangkatan di kantor, gratis untuk jamaah terdaftar. Jadwal diinfokan lewat grup WhatsApp jamaah. [CONTOH]" },
+  { category: "aturan", title: "Sapaan", content: "Selalu sapa dengan Bapak/Ibu. Kalau jamaah membuka dengan salam, jawab salamnya dulu." },
+  { category: "aturan", title: "Arahkan ke konsultasi", content: "Untuk jamaah yang serius (tanya jadwal + jumlah orang), tawarkan konsultasi gratis di kantor atau via telepon dengan Umroh Consultant." },
+].map((k) => ({ ...k, updated_by: adminId })));
+
+// ---------- Percakapan WhatsApp contoh ----------
+const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
+const chatScripts = [
+  { stage: "lead", lines: [[180, "in", "Assalamualaikum, mau tanya paket umroh Januari masih ada?"], [175, "out", "Wa'alaikumussalam Bapak/Ibu, masih ada 🙏 Untuk berapa orang rencananya?"], [30, "in", "Untuk 2 orang, saya dan istri. Harganya berapa ya? Hotelnya dekat masjid?"]] },
+  { stage: "follow_up", lines: [[60 * 20, "in", "Kak, kalau paket Ramadhan bisa dicicil?"], [60 * 19, "out", "Bisa Ibu, DP dulu untuk amankan seat, sisanya dicicil sampai H-30 🙏"], [12, "in", "Oke saya mau daftar untuk ibu saya, umur 67 tahun. Perlu kursi roda gak ya di sana?"]] },
+  { stage: "dp", lines: [[45, "in", "Sudah saya transfer DP 5 juta ya kak, ini buktinya"], [44, "in", "[foto bukti transfer]"]] },
+  { stage: "cicilan", lines: [[5, "in", "Kenapa jadwal manasik diundur terus? Saya sudah izin kerja, kecewa sekali. Kalau begini saya minta uang kembali saja"]] },
+  { stage: "dikasih_paket", lines: [[60 * 40, "in", "Brosurnya sudah saya terima, nanti saya kabari"], [60 * 39, "out", "Baik Bapak, ditunggu kabarnya 🙏"]] },
+];
+const byStage = (st) => inserted.find((c) => c.stage === st);
+for (const sc of chatScripts) {
+  const c = byStage(sc.stage);
+  if (!c) continue;
+  const { data: conv } = await sb.from("conversations").insert({ contact_id: c.id }).select("id").single();
+  for (const [min, dir, body] of sc.lines) {
+    await sb.from("messages").insert({
+      conversation_id: conv.id, direction: dir, body, kind: body.startsWith("[foto") ? "image" : "text",
+      status: dir === "in" ? "diterima" : "dibaca", sent_by: dir === "out" ? pick(staff) : null,
+      wa_message_id: `seed.${conv.id}.${min}`, created_at: ago(min),
+    });
+  }
+  // yang terakhir dibalas CS dianggap sudah dibaca
+  if (sc.lines.at(-1)[1] === "out") await sb.from("conversations").update({ unread_count: 0 }).eq("id", conv.id);
+}
+
 console.log(`Selesai: ${inserted.length} jamaah, ${packages.length} paket, ${departures.length} keberangkatan, ${pays.length} pembayaran.`);
 console.log(`Login demo: admin@demo.bri / cs1@demo.bri, sandi: ${demoPass}`);

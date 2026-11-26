@@ -9,7 +9,7 @@ import { SOURCES, PAYMENT_TYPES, displayPhone, rupiah, tanggal, waktu } from "@/
 import { updateContact } from "../actions";
 import { AddTaskForm, TaskList } from "@/components/tasks";
 import { TASK_SELECT, toTaskItems } from "@/lib/tasks";
-import { StagePicker, DocChecklist, NoteForm, PaymentForm, IdentityPanel, DeleteButton } from "./parts";
+import { StagePicker, DocChecklist, NoteForm, PaymentForm, IdentityPanel, DeleteButton, OpenChatButton } from "./parts";
 
 function Section({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
@@ -52,6 +52,10 @@ export default async function ProfilJamaah({
     supabase.from("tasks").select(TASK_SELECT).eq("contact_id", id).order("done").order("due_date", { nullsFirst: false }).limit(50),
     getFormOptions(),
   ]);
+  const { data: convRow } = await supabase.from("conversations").select("id").eq("contact_id", id).maybeSingle();
+  const { data: recentMsgs } = convRow
+    ? await supabase.from("messages").select("id, direction, body, kind, created_at").eq("conversation_id", convRow.id).order("created_at", { ascending: false }).limit(6)
+    : { data: [] as { id: string; direction: string; body: string | null; kind: string; created_at: string }[] };
   if (!c) notFound();
 
   const pkg = c.packages as { name: string; price: number; hotel_makkah: string | null; hotel_madinah: string | null; airline: string | null; duration_days: number | null } | null;
@@ -191,8 +195,21 @@ export default async function ProfilJamaah({
             </ul>
           </Section>
 
-          <Section title="Riwayat chat WhatsApp">
-            <p className="text-sm text-navy/60">Riwayat chat akan muncul di sini setelah WhatsApp tersambung (Fase 3).</p>
+          <Section title="Chat WhatsApp terakhir" right={<OpenChatButton contactId={id} />}>
+            {recentMsgs?.length ? (
+              <ul className="space-y-2">
+                {[...recentMsgs].reverse().map((m) => (
+                  <li key={m.id} className={`flex ${m.direction === "out" ? "justify-end" : ""}`}>
+                    <span className={`max-w-[85%] rounded-lg px-3 py-1.5 text-sm ${m.direction === "out" ? "bg-[#d9fdd3]" : "bg-cream"}`}>
+                      <span className="whitespace-pre-wrap">{m.body ?? `[${m.kind}]`}</span>
+                      <span className="block text-right text-[10px] text-navy/40">{waktu(m.created_at)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-navy/60">Belum ada chat.</p>
+            )}
           </Section>
         </div>
 

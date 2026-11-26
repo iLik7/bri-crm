@@ -14,6 +14,7 @@ import {
   deleteContact,
   type Identity,
 } from "../actions";
+import { openConversation } from "../../inbox/actions";
 
 export function StagePicker({ id, stage }: { id: string; stage: string }) {
   const [pending, start] = useTransition();
@@ -231,5 +232,14 @@ export function DeleteButton({ id, name }: { id: string; name: string }) {
       <button disabled={pending} onClick={() => start(() => deleteContact(id))} className="btn bg-rose-700 text-white hover:bg-rose-800">Ya, hapus</button>
       <button onClick={() => setConfirm(false)} className="btn-ghost">Batal</button>
     </span>
+  );
+}
+
+export function OpenChatButton({ contactId }: { contactId: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <button className="btn-ghost" disabled={pending} onClick={() => start(() => openConversation(contactId))}>
+      {pending ? "Membuka..." : "Buka di Inbox"}
+    </button>
   );
 }

@@ -99,7 +99,9 @@ export default function Board({ initial }: { initial: Card[] }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [, start] = useTransition();
-  useEffect(() => setCards(initial), [initial]);
+  useEffect(() => {
+    setCards(initial);
+  }, [initial]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),

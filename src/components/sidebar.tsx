@@ -10,11 +10,12 @@ type Item = { href: string; label: string; icon: string; soon?: boolean; adminOn
 const ITEMS: Item[] = [
   { href: "/", label: "Beranda", icon: "M3 12l9-9 9 9M5 10v10h14V10" },
   { href: "/kontak", label: "Kontak & Jamaah", icon: "M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 014-4h3a4 4 0 014 4v2zM12 7a4 4 0 11-8 0 4 4 0 018 0zm8 1a3 3 0 11-6 0 3 3 0 016 0z" },
-  { href: "#", label: "Inbox WhatsApp", icon: "M8 10h8M8 14h5M21 12a9 9 0 01-13.5 7.8L3 21l1.2-4.5A9 9 0 1121 12z", soon: true },
+  { href: "/inbox", label: "Inbox WhatsApp", icon: "M8 10h8M8 14h5M21 12a9 9 0 01-13.5 7.8L3 21l1.2-4.5A9 9 0 1121 12z" },
   { href: "/pipeline", label: "Pipeline", icon: "M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z" },
   { href: "/tugas", label: "Tugas", icon: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9" },
   { href: "/keberangkatan", label: "Keberangkatan", icon: "M2 16l20-6-20-6 4 6-4 6zm4-6h8" },
   { href: "/paket", label: "Paket", icon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" },
+  { href: "/ai", label: "Asisten AI", icon: "M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" },
   { href: "/tim", label: "Tim", icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4", adminOnly: true },
 ];
 
